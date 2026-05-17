@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Project 1 — Konverter Satuan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a; --white: #f4f1ec; --red: #d62828;
+      --grey: #e8e4dc; --grey2: #c8c2b5; --muted: #7a7266;
+      --display: 'Bebas Neue', sans-serif;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+    }
+    body { font-family: var(--sans); background: var(--white); color: var(--black); min-height: 100vh; cursor: crosshair; }
+
+    nav {
+      background: var(--black); display: flex; align-items: center;
+      justify-content: space-between; padding: .85rem 2rem;
+      border-bottom: 3px solid var(--red); position: sticky; top: 0; z-index: 99;
+    }
+    .nav-brand { font-family: var(--mono); font-size: .65rem; color: var(--grey2); letter-spacing: .1em; text-transform: uppercase; }
+    .back-btn {
+      font-family: var(--mono); font-size: .65rem; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--red); text-decoration: none;
+      border: 1px solid var(--red); padding: .35rem .9rem; transition: background .15s, color .15s;
+    }
+    .back-btn:hover { background: var(--red); color: var(--white); }
+
+    .page-hero {
+      background: var(--black); padding: 3rem 2.5rem;
+      border-bottom: 3px solid var(--black);
+    }
+    .page-hero-inner { max-width: 800px; margin: 0 auto; }
+    .tag { font-family: var(--mono); font-size: .62rem; color: var(--red); letter-spacing: .15em; text-transform: uppercase; margin-bottom: .75rem; }
+    h1 { font-family: var(--display); font-size: clamp(2.5rem, 5vw, 4rem); color: var(--white); letter-spacing: .02em; line-height: .95; }
+    h1 span { color: var(--red); }
+    .hero-sub { font-family: var(--mono); font-size: .7rem; color: #555; letter-spacing: .07em; margin-top: .75rem; }
+
+    main { max-width: 800px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+    .desc-strip {
+      border-left: 4px solid var(--red); padding: 1rem 1.5rem;
+      background: var(--grey); margin-bottom: 2.5rem;
+      font-size: .88rem; color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .tabs { display: flex; border: 2px solid var(--black); margin-bottom: 2rem; }
+    .tab-btn {
+      flex: 1; padding: .8rem; border: none; cursor: pointer;
+      font-family: var(--display); font-size: 1rem; letter-spacing: .05em;
+      background: transparent; color: var(--muted);
+      border-right: 2px solid var(--black); transition: background .15s, color .15s;
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active { background: var(--black); color: var(--white); }
+    .tab-btn:hover:not(.active) { background: var(--grey); color: var(--black); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .conv-box { border: 2px solid var(--black); }
+    .conv-row {
+      display: grid; grid-template-columns: 1fr 160px;
+      border-bottom: 2px solid var(--black);
+    }
+    .conv-row:last-child { border-bottom: none; }
+    .conv-input {
+      padding: 1.25rem 1.5rem;
+      font-family: var(--display); font-size: 2rem; letter-spacing: .03em;
+      border: none; background: transparent; color: var(--black); outline: none;
+      width: 100%;
+    }
+    .conv-input:focus { background: var(--grey); }
+    .conv-select {
+      padding: .5rem 1rem; border: none;
+      border-left: 2px solid var(--black);
+      font-family: var(--mono); font-size: .75rem;
+      background: var(--black); color: var(--white);
+      cursor: pointer; outline: none; width: 100%;
+    }
+
+    .conv-mid {
+      background: var(--red); display: flex; align-items: center; justify-content: center;
+      padding: .75rem; border-bottom: 2px solid var(--black);
+    }
+    .conv-mid-icon { font-family: var(--display); font-size: 1.2rem; color: var(--white); letter-spacing: .1em; }
+
+    .conv-result-box {
+      background: var(--grey); padding: 1.5rem;
+      border-top: 2px solid var(--black);
+    }
+    .conv-result-label { font-family: var(--mono); font-size: .6rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .4rem; }
+    .conv-result-val { font-family: var(--display); font-size: 3rem; color: var(--black); line-height: 1; }
+    .conv-result-unit { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin-top: .25rem; }
+
+    .tech-list { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 2rem; }
+    .tech-chip { font-family: var(--mono); font-size: .65rem; letter-spacing: .08em; padding: .3rem .7rem; border: 1px solid var(--black); color: var(--muted); }
+
+    footer { background: var(--black); text-align: center; padding: 1.25rem; font-family: var(--mono); font-size: .62rem; color: #444; letter-spacing: .08em; border-top: 3px solid var(--red); }
+
+    @media (max-width: 600px) {
+      .conv-row { grid-template-columns: 1fr; }
+      .conv-select { border-left: none; border-top: 2px solid var(--black); }
+      main { padding: 2rem 1.25rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">// PROJECT_01 — KENT XIA1</div>
+    <a href="index.html" class="back-btn">← KEMBALI</a>
+  </nav>
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div class="tag">// PROJECT_01 — XIA1</div>
+      <h1>KONVERTER<br><span>SATUAN</span></h1>
+      <div class="hero-sub">// panjang · berat · suhu — konversi real-time</div>
+    </div>
+  </div>
+
+  <main>
+    <div class="desc-strip">
+      // Project ini adalah aplikasi konversi satuan yang dibuat dengan HTML, CSS, dan JavaScript.
+      Mendukung 3 kategori: panjang, berat, dan suhu — dengan konversi langsung tanpa tombol submit.
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('panjang', this)">PANJANG</button>
+      <button class="tab-btn" onclick="switchTab('berat', this)">BERAT</button>
+      <button class="tab-btn" onclick="switchTab('suhu', this)">SUHU</button>
+    </div>
+
+    <div class="panel active" id="panel-panjang">
+      <div class="conv-box">
+        <div class="conv-row">
+          <input class="conv-input" type="number" id="p-input" placeholder="0" oninput="convertPanjang()"/>
+          <select class="conv-select" id="p-from" onchange="convertPanjang()">
+            <option value="m">Meter (m)</option>
+            <option value="km">Kilometer (km)</option>
+            <option value="cm">Centimeter (cm)</option>
+            <option value="mm">Milimeter (mm)</option>
+            <option value="mi">Mil (mi)</option>
+            <option value="ft">Kaki (ft)</option>
+            <option value="in">Inci (in)</option>
+          </select>
+        </div>
+        <div class="conv-mid"><div class="conv-mid-icon">⇅ KONVERSI</div></div>
+        <div class="conv-row">
+          <input class="conv-input" type="number" id="p-output" placeholder="0" readonly style="background:var(--grey);"/>
+          <select class="conv-select" id="p-to" onchange="convertPanjang()">
+            <option value="km">Kilometer (km)</option>
+            <option value="m">Meter (m)</option>
+            <option value="cm">Centimeter (cm)</option>
+            <option value="mm">Milimeter (mm)</option>
+            <option value="mi">Mil (mi)</option>
+            <option value="ft">Kaki (ft)</option>
+            <option value="in">Inci (in)</option>
+          </select>
+        </div>
+        <div class="conv-result-box">
+          <div class="conv-result-label">// Hasil Konversi</div>
+          <div class="conv-result-val" id="p-result">—</div>
+          <div class="conv-result-unit" id="p-unit"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-berat">
+      <div class="conv-box">
+        <div class="conv-row">
+          <input class="conv-input" type="number" id="b-input" placeholder="0" oninput="convertBerat()"/>
+          <select class="conv-select" id="b-from" onchange="convertBerat()">
+            <option value="kg">Kilogram (kg)</option>
+            <option value="g">Gram (g)</option>
+            <option value="mg">Miligram (mg)</option>
+            <option value="lb">Pound (lb)</option>
+            <option value="oz">Ons (oz)</option>
+            <option value="ton">Ton</option>
+          </select>
+        </div>
+        <div class="conv-mid"><div class="conv-mid-icon">⇅ KONVERSI</div></div>
+        <div class="conv-row">
+          <input class="conv-input" type="number" id="b-output" placeholder="0" readonly style="background:var(--grey);"/>
+          <select class="conv-select" id="b-to" onchange="convertBerat()">
+            <option value="g">Gram (g)</option>
+            <option value="kg">Kilogram (kg)</option>
+            <option value="mg">Miligram (mg)</option>
+            <option value="lb">Pound (lb)</option>
+            <option value="oz">Ons (oz)</option>
+            <option value="ton">Ton</option>
+          </select>
+        </div>
+        <div class="conv-result-box">
+          <div class="conv-result-label">// Hasil Konversi</div>
+          <div class="conv-result-val" id="b-result">—</div>
+          <div class="conv-result-unit" id="b-unit"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-suhu">
+      <div class="conv-box">
+        <div class="conv-row">
+          <input class="conv-input" type="number" id="s-input" placeholder="0" oninput="convertSuhu()"/>
+          <select class="conv-select" id="s-from" onchange="convertSuhu()">
+            <option value="c">Celsius (°C)</option>
+            <option value="f">Fahrenheit (°F)</option>
+            <option value="k">Kelvin (K)</option>
+          </select>
+        </div>
+        <div class="conv-mid"><div class="conv-mid-icon">⇅ KONVERSI</div></div>
+        <div class="conv-row">
+          <input class="conv-input" type="number" id="s-output" placeholder="0" readonly style="background:var(--grey);"/>
+          <select class="conv-select" id="s-to" onchange="convertSuhu()">
+            <option value="f">Fahrenheit (°F)</option>
+            <option value="c">Celsius (°C)</option>
+            <option value="k">Kelvin (K)</option>
+          </select>
+        </div>
+        <div class="conv-result-box">
+          <div class="conv-result-label">// Hasil Konversi</div>
+          <div class="conv-result-val" id="s-result">—</div>
+          <div class="conv-result-unit" id="s-unit"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tech-list">
+      <span class="tech-chip">HTML5</span>
+      <span class="tech-chip">CSS3</span>
+      <span class="tech-chip">JavaScript</span>
+      <span class="tech-chip">Math Functions</span>
+      <span class="tech-chip">Real-time Input</span>
+      <span class="tech-chip">DOM Events</span>
+    </div>
+
+    <div style="margin-top:2.5rem;">
+      <a href="index.html" class="back-btn">← KEMBALI KE HALAMAN UTAMA</a>
+    </div>
+  </main>
+
+  <footer>// © 2026 KENT GUNAWAN TJAHJADI — XIA1 — KOLESE KANISIUS</footer>
+
+  <script>
+    console.log("// PROJECT_01 :: Konverter Satuan");
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + name).classList.add('active');
+    }
+
+    const toMeter = { m:1, km:1000, cm:0.01, mm:0.001, mi:1609.344, ft:0.3048, in:0.0254 };
+    function convertPanjang() {
+      const val = parseFloat(document.getElementById('p-input').value);
+      const from = document.getElementById('p-from').value;
+      const to = document.getElementById('p-to').value;
+      if (isNaN(val)) { document.getElementById('p-result').textContent = '—'; return; }
+      const result = val * toMeter[from] / toMeter[to];
+      const rounded = parseFloat(result.toFixed(6));
+      document.getElementById('p-output').value = rounded;
+      document.getElementById('p-result').textContent = rounded.toLocaleString('id-ID');
+      document.getElementById('p-unit').textContent = `${val} ${from.toUpperCase()} = ${rounded} ${to.toUpperCase()}`;
+      console.log(`// Konversi Panjang: ${val} ${from} = ${rounded} ${to}`);
+    }
+
+    const toKg = { kg:1, g:0.001, mg:0.000001, lb:0.453592, oz:0.0283495, ton:1000 };
+    function convertBerat() {
+      const val = parseFloat(document.getElementById('b-input').value);
+      const from = document.getElementById('b-from').value;
+      const to = document.getElementById('b-to').value;
+      if (isNaN(val)) { document.getElementById('b-result').textContent = '—'; return; }
+      const result = val * toKg[from] / toKg[to];
+      const rounded = parseFloat(result.toFixed(6));
+      document.getElementById('b-output').value = rounded;
+      document.getElementById('b-result').textContent = rounded.toLocaleString('id-ID');
+      document.getElementById('b-unit').textContent = `${val} ${from.toUpperCase()} = ${rounded} ${to.toUpperCase()}`;
+      console.log(`// Konversi Berat: ${val} ${from} = ${rounded} ${to}`);
+    }
+
+    function toC(val, from) {
+      if (from === 'c') return val;
+      if (from === 'f') return (val - 32) * 5/9;
+      if (from === 'k') return val - 273.15;
+    }
+    function fromC(c, to) {
+      if (to === 'c') return c;
+      if (to === 'f') return c * 9/5 + 32;
+      if (to === 'k') return c + 273.15;
+    }
+    function convertSuhu() {
+      const val = parseFloat(document.getElementById('s-input').value);
+      const from = document.getElementById('s-from').value;
+      const to = document.getElementById('s-to').value;
+      if (isNaN(val)) { document.getElementById('s-result').textContent = '—'; return; }
+      const result = parseFloat(fromC(toC(val, from), to).toFixed(4));
+      const symMap = { c:'°C', f:'°F', k:'K' };
+      document.getElementById('s-output').value = result;
+      document.getElementById('s-result').textContent = result.toLocaleString('id-ID');
+      document.getElementById('s-unit').textContent = `${val}${symMap[from]} = ${result}${symMap[to]}`;
+      console.log(`// Konversi Suhu: ${val}${symMap[from]} = ${result}${symMap[to]}`);
+    }
+  </script>
+</body>
+</html>
